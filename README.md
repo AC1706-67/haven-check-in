@@ -1,139 +1,50 @@
-# MANO — Haven Check-In
-### Anonymous ZK Attendance Credentials for Peer Recovery Services
+# Haven Check-In
 
-**Live App:** https://haven-check-in.vercel.app  
-**Built on:** Midnight Blockchain (Preprod Network)  
-**Hackathon:** Midnight Hackathon — May 2026  
-**Developer:** Andres F. Chavez · Anonymous Haven LLC  
+Front-desk card check-in app for a peer recovery drop-in center. Staff record
+visits and services so the center gets accurate visit counts and unduplicated
+(unique person) counts without collecting names.
 
----
+## Status
 
-## The Problem
+- Deployed to https://haven-check-in.vercel.app.
+- Not in production use. There is no pilot, and there are no participants or
+  real data.
+- The design target is roughly 15,000 contacts per year. That is a planning
+  figure, not a current number.
 
-Every day, people walk into overdose drop-in centers (ODCs) and are asked the same questions by different staff members — name, date of birth, housing status — over and over again. For people who are unhoused, actively using, or fleeing dangerous situations, this is not just inconvenient. It is a barrier. Many avoid services entirely rather than hand their personal information to yet another institution.
+## What it does
 
-At the same time, organizations running these services need real data. Federal funding, harm reduction grants, and program reporting all require attendance records, demographic snapshots, and service utilization counts. The existing solutions force a false choice: collect PII and expose participants to risk, or skip data collection and lose funding.
+- Participants carry a card. Staff scan it at the front desk to record a visit.
+- Enrollment answers carry forward, so staff ask once.
+- A Naloxone Hub flow lets partner organization reps record Naloxone pickups.
+- Leadership sees aggregate counts only. Counts under 3 are shown as "<3".
 
-MANO breaks that trade-off.
+## Privacy approach
 
----
+The app is designed around 42 CFR Part 2 and HIPAA de-identification
+principles. It does not collect names, dates of birth, street addresses, phone
+numbers, email addresses, or government ID numbers. Age is a range and
+location is a ZIP code.
 
-## What It Does
+## Tech stack
 
-MANO is an anonymous check-in system for peer recovery drop-in centers. It allows staff to record program-required attendance data — dates, service counts, milestones — without ever storing participant identity on-chain or in plaintext.
+- React 19, TypeScript, Vite (kiosk-style PWA)
+- Supabase for auth and data (tables use the `hc_` prefix)
+- Vercel hosting
 
-**For participants:** Check in with a physical card. No smartphone required. No name asked after intake. No identity exposed to the blockchain.
+## Development
 
-**For staff:** A clean kiosk-mode PWA that records visits, tracks services rendered (Narcan, food, shower, clothing), and generates reports — all without seeing PII beyond what was collected once at intake.
+Requires Node 24. Copy `.env.example` to `.env.local` and set
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Never commit `.env*` files.
 
-**For reporting:** Aggregate data for funders and program evaluators, generated from ZK-verified attendance records, with no ability to trace back to individuals.
+    npm install
+    npm run dev          # local dev server
+    npm run check        # lint + privacy scan + build (run before every push)
 
-The system serves roughly **15,000 contacts per year** at Proyecto Centro Salvavida — a real ODC in El Paso, TX operating under 42 CFR Part 2 confidentiality law.
+## Related work
 
----
+MANO is a separate, anonymous zero-knowledge check-in credential that lives in
+its own repository. Haven Check-In may support it as a credential option in a
+future phase. No MANO code is in this repo.
 
-## How It Works — Midnight ZK Architecture
-
-MANO is built on the **Midnight blockchain** using **Compact** (Midnight's ZK circuit language) and the **Midnight TypeScript SDK**.
-
-### Compact Circuits
-
-Six circuits handle the full lifecycle of a participant credential:
-
-| Circuit | Purpose |
-|---|---|
-| `enroll` | First-time enrollment — stores a sealed cryptographic commitment, never plaintext identity |
-| `checkIn` | Proves enrollment without revealing identity; increments attendance counter |
-| `verifyMilestone` | Proves a participant has reached X check-ins — usable for employment or housing credentials |
-| `revokeEnrollment` | Admin circuit with Circuit Breaker pattern for emergency suspension |
-
-### Privacy Model
-
-| Data | Status |
-|---|---|
-| Participant identity | **Hidden** — `sealed` ledger field, never readable on-chain |
-| Secret key / biometric hash | **Hidden** — witness only, never leaves the local device |
-| Attendance date | **Disclosed** — public, required for reporting |
-| Milestone count | **Disclosed with consent** — participant controls selective disclosure |
-| Enrollment status | **Disclosed** — boolean, no identity attached |
-
-### Key Compact Patterns Used
-
-**Sealed ledger fields** — the `sealed` keyword stores data on-chain with hidden contents. Only ZK proofs can interact with it. No one — not staff, not the organization, not Midnight itself — can read the participant's identity from the chain.
-
-```compact
-sealed ledger owner: Bytes<32>;
-export ledger checkInDate: Opaque<"string">;
-export ledger milestoneCount: Counter;
-```
-
-**Disclose requirement** — any witness-derived value stored in the ledger must use `disclose()`. This is a Compact language-level enforcement of the privacy boundary between private witness data and public ledger state.
-
-```compact
-owner = disclose(publicKey(localSecretKey(), sequence));
-```
-
-**Replay protection** — the sequence counter increments with each session and is included in the hash input, ensuring the same secret key produces a different public key every check-in. This prevents any correlation attack across sessions.
-
-```compact
-persistentHash<Vector<3, Bytes<32>>>([pad(32, "mano:checkin:"), sequence, sk])
-```
-
-**Circuit Breaker** — an `isPaused` boolean ledger field checked at the start of every circuit allows emergency suspension without destroying participant data.
-
-### Wallet Architecture
-
-MANO uses a three-wallet model designed so neither staff nor participants ever interact with the blockchain directly:
-
-1. **Admin wallet** (Andres / org admin) — deploys contracts, manages configuration
-2. **Custodial wallet** (Recovery Alliance) — holds DUST for fees, submits transactions on behalf of participants
-3. **Participant self-custody wallet** (Phase 3) — participant eventually claims their own ZK credential and it becomes portable
-
----
-
-## Tech Stack
-
-- **Blockchain:** Midnight Network (Preprod), Compact circuit language
-- **SDK:** Midnight TypeScript SDK
-- **Frontend:** React Web PWA, deployed to Vercel
-- **Backend:** Supabase (shared instance, `hc_` table prefix)
-- **Auth (Phase 2):** WebAuthn fingerprint
-- **Dev environment:** Windows + WSL2 + Kiro IDE
-- **Kiosk:** Android tablet, Chrome fullscreen mode
-- **Proof server:** Local Docker container
-
----
-
-## Results
-
-- ✅ 6 Compact circuits compiled clean (zero errors)
-- ✅ 13/13 tests passing (success + failure cases for every circuit)
-- ✅ Live PWA deployed at https://haven-check-in.vercel.app
-- ✅ PR open at [Midnight example-bboard repo](https://github.com/midnightntwrk/example-bboard), branch `capstone/andres-chavez`
-
----
-
-## What's Next
-
-**Phase 1** — Physical card issuance system. ~50% of participants have no smartphone. The card is the credential.  
-**Phase 2** — WebAuthn fingerprint authentication, replacing the card for participants who have a device.  
-**Phase 3** — Participant self-custody wallet. The ZK credential moves with the person — to a new city, a new provider, a new chapter.  
-**Naloxone Hub** — A separate module for regional naloxone distribution tracking, with its own card-scan architecture.  
-**Volunteer credentials** — Verifiable ZKP proof of volunteer hours, useful for employment, housing, and reentry applications.
-
----
-
-## Trade-offs & Honest Reflections
-
-- **~30 second transaction time on Preprod** — acceptable for check-in flows, not for high-frequency interactions. Standalone network used for development.
-- **Physical card = Phase 1 trust anchor** — not cryptographically perfect, but it meets participants where they are. Zero phone required.
-- **Selective disclosure requires participant consent UX** — the mechanism exists; the UI to support it gracefully is still being built.
-- **42 CFR Part 2 + blockchain** — the sealed ledger model satisfies the spirit of the law, but legal review is in progress before production launch.
-
----
-
-## About
-
-MANO is built by Andres F. Chavez under Anonymous Haven LLC for the recovery community. I work at a peer overdose drop-in center. This is not a demo project. It will serve real people.
-
-*Private by default. Transparent by choice.*
+Specs are in `.kiro/specs/`.

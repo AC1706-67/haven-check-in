@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "check:privacy": "node scripts/check-privacy.mjs",
+    "check": "npm run lint && npm run check:privacy && npm run build",
     "preview": "vite preview"
   },
   "dependencies": {

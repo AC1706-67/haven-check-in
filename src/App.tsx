@@ -4,6 +4,9 @@ import { enrollParticipant, getParticipantByCard, getDemographics, updateDemogra
 import { createSession } from './services/sessions'
 import { recordVisit } from './services/visits'
 import { recordPickup } from './services/naloxone'
+import RadioGroup from './components/RadioGroup'
+import YNP from './components/YNP'
+import { orgName } from './lib/config'
 import Dashboard from './pages/Dashboard'
 type Screen = 'signin' | 'disclosure' | 'demographics' | 'questionnaire' | 'confirmation' | 'naloxone' | 'naloxone-confirmation' | 'dashboard'
 type UserType = 'new' | 'returning' | 'naloxone' | null
@@ -235,7 +238,7 @@ function App() {
     // Disclosure
     setSigned(false)
     clearSignature()
-    // Demographics  ALL fields
+    // Demographics - ALL fields
     setAddress('')
     setPreferNotAddress(false)
     setZipCode('')
@@ -267,24 +270,6 @@ function App() {
     setNxQuantity('')
     setNxCustomQty('')
   }
-  // --- Reusable Radio Group -------------------------------------
-  const RadioGroup = ({
-    name, options, value, onChange,
-  }: {
-    name: string; options: string[]; value: string; onChange: (v: string) => void
-  }) => (
-    <div className="radio-row">
-      {options.map(o => (
-        <label key={o} className={`radio-item ${value === o ? 'selected' : ''}`}>
-          <input type="radio" name={name} checked={value === o} onChange={() => onChange(o)} />
-          {o}
-        </label>
-      ))}
-    </div>
-  )
-  const YNP = ({ name, value, onChange }: { name: string; value: string; onChange: (v: string) => void }) => (
-    <RadioGroup name={name} options={['Yes', 'No', 'Prefer not to say']} value={value} onChange={onChange} />
-  )
   // --- Naloxone quantity display ---------------------------------
   const nxCaseCount = Number(nxQuantity) || 0
   const nxSingleCount = Number(nxCustomQty) || 0
@@ -462,7 +447,7 @@ function App() {
             <h1 className="app-title">MANO</h1>
           </div>
           <div className="card">
-            <h2 className="card-title">42 CFR Part 2  Confidentiality Notice</h2>
+            <h2 className="card-title">42 CFR Part 2 - Confidentiality Notice</h2>
             <div className="disclosure-text">
               <p>The records of this program are protected under federal law and regulations governing Confidentiality of Substance Use Disorder Patient Records, 42 C.F.R. Part 2.</p>
               <p>These regulations prohibit this program from making any disclosure of your records without your written consent <strong>unless otherwise provided for in the regulations.</strong></p>
@@ -587,10 +572,10 @@ function App() {
               </div>
             </div>
             <div className="form-section">
-              <div className="form-section-title">Demographics <span className="voluntary"> all voluntary</span></div>
+              <div className="form-section-title">Demographics <span className="voluntary">- all voluntary</span></div>
               <div className="field-group">
                 <label className="field-label">Age Group <span className="voluntary">voluntary</span></label>
-                <RadioGroup name="ageGroup" options={['Under 17', '1824', '2544', '4564', '65+', 'Prefer not to say']} value={ageGroup} onChange={setAgeGroup} />
+                <RadioGroup name="ageGroup" options={['Under 17', '18\u201324', '25\u201344', '45\u201364', '65+', 'Prefer not to say']} value={ageGroup} onChange={setAgeGroup} />
               </div>
               <div className="field-group">
                 <label className="field-label">Gender <span className="voluntary">voluntary</span></label>
@@ -750,8 +735,8 @@ function App() {
           <div className="header">
             <div className="org-badge nx-badge">NX HUB</div>
             <h1 className="app-title">MANO</h1>
-            <p className="app-subtitle">Naloxone Hub  Region 10</p>
-            <p className="app-tagline">Recovery Alliance El Paso</p>
+            <p className="app-subtitle">Naloxone Hub - Region 10</p>
+            <p className="app-tagline">{orgName}</p>
           </div>
           <div className="card">
             <h2 className="card-title">Naloxone Pickup</h2>
@@ -823,7 +808,7 @@ function App() {
             <div className="credential-note">
                This check-in has been added to your anonymous attendance credential.
               You can use it to verify program participation for housing, employment,
-              or reentry  on your terms.
+              or reentry - on your terms.
             </div>
             {userType === 'new' && (
               <div className="card-number-issued">
@@ -851,7 +836,7 @@ function App() {
             fontSize: 11, fontFamily: 'monospace', cursor: 'pointer',
             display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
           }}>
-            <span style={{ fontSize: 20 }}>{'🏥'}</span>
+            <span style={{ fontSize: 20 }}>{'\uD83C\uDFE5'}</span>
             Check-In
           </button>
           <button onClick={() => setScreen('dashboard')} style={{
@@ -859,7 +844,7 @@ function App() {
             fontSize: 11, fontFamily: 'monospace', cursor: 'pointer',
             display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
           }}>
-            <span style={{ fontSize: 20 }}>{'📊'}</span>
+            <span style={{ fontSize: 20 }}>{'\uD83D\uDCCA'}</span>
             Dashboard
           </button>
         </div>

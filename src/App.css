@@ -504,7 +504,7 @@ body {
   margin-top: 8px;
 }
 
-/* ─── NEW: Form sections ─────────────────────────────────────── */
+/* --- NEW: Form sections --------------------------------------- */
 
 .form-section {
   margin-bottom: 32px;
@@ -530,7 +530,7 @@ body {
   gap: 10px;
 }
 
-/* ─── NEW: 42 CFR Part 2 section ─────────────────────────────── */
+/* --- NEW: 42 CFR Part 2 section ------------------------------- */
 
 .cfr-section {
   background: #fbbf2408;
@@ -560,7 +560,7 @@ body {
   margin-top: -8px;
 }
 
-/* ─── NEW: Income row ─────────────────────────────────────────── */
+/* --- NEW: Income row ------------------------------------------- */
 
 .income-row {
   display: flex;
@@ -584,7 +584,7 @@ body {
   max-width: 180px;
 }
 
-/* ─── NEW: Active states for checkbox and radio items ─────────── */
+/* --- NEW: Active states for checkbox and radio items ----------- */
 
 .checkbox-item.checked {
   border-color: var(--accent-glow);
@@ -596,14 +596,14 @@ body {
   background: var(--accent-dim);
 }
 
-/* ─── NEW: Follow-up questions (overdose sub-questions) ───────── */
+/* --- NEW: Follow-up questions (overdose sub-questions) --------- */
 
 .follow-up {
   margin-left: 16px;
   padding-left: 16px;
   border-left: 2px solid var(--accent-glow);
 }
-/* ─── NALOXONE HUB STYLES ─────────────────────────────────────── */
+/* --- NALOXONE HUB STYLES --------------------------------------- */
 .nx-badge { color: #16a34a; background: #16a34a18; border-color: #16a34a44; }
 
 .nx-card-info { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 8px; }
@@ -626,7 +626,7 @@ body {
 .nx-summary-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
 .nx-summary-value { font-size: 14px; font-weight: 600; color: #16a34a; }
 
-/* ─── ERROR NOTE ──────────────────────────────────────────────── */
+/* --- ERROR NOTE ------------------------------------------------ */
 .error-note {
   background: #fff1f1;
   border: 1px solid #ffcccc;
@@ -638,7 +638,7 @@ body {
   text-align: center;
 }
 
-/* ─── PREFILL NOTE ────────────────────────────────────────────── */
+/* --- PREFILL NOTE ---------------------------------------------- */
 .prefill-note {
   background: #f0f7ff;
   border: 1px solid #cce0ff;

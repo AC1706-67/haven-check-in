@@ -1,5 +1,5 @@
 /**
- * Dashboard.jsx — Haven Check-In Admin Analytics
+ * Dashboard.jsx - Haven Check-In Admin Analytics
  * Place at: src/pages/Dashboard.jsx
  *
  * Dependencies: recharts (npm install recharts)
@@ -18,8 +18,9 @@ import {
   PieChart, Pie, Cell, Legend
 } from "recharts";
 import { supabase } from "../lib/supabase";
+import { orgName } from "../lib/config";
 
-// ── Palette ──────────────────────────────────────────────────────────────────
+// -- Palette ------------------------------------------------------------------
 const C = {
   teal:     "#0D9488",
   tealDark: "#134E4A",
@@ -37,7 +38,7 @@ const C = {
 
 const PIE_COLORS = [C.teal, C.amber, C.indigo, C.rose, "#10B981", "#8B5CF6"];
 
-// ── Utilities ────────────────────────────────────────────────────────────────
+// -- Utilities ----------------------------------------------------------------
 const todayISO      = () => new Date().toISOString().slice(0, 10);
 const monthStartISO = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().slice(0, 10); };
 
@@ -51,7 +52,7 @@ function last7Days() {
 
 const shortDate = iso => { const [, m, d] = iso.split("-"); return `${+m}/${+d}`; };
 
-// ── Sub-components ───────────────────────────────────────────────────────────
+// -- Sub-components -----------------------------------------------------------
 function KPICard({ label, value, sub, accent }) {
   return (
     <div style={{
@@ -68,7 +69,7 @@ function KPICard({ label, value, sub, accent }) {
         {label}
       </div>
       <div style={{ color: accent ?? C.white, fontSize: 40, fontFamily: "'Syne',sans-serif", fontWeight: 800, lineHeight: 1 }}>
-        {value ?? "—"}
+        {value ?? "-"}
       </div>
       {sub && <div style={{ color: C.muted, fontSize: 11, fontFamily: "'DM Mono',monospace", marginTop: 5 }}>{sub}</div>}
     </div>
@@ -105,7 +106,7 @@ function ChartTip({ active, payload, label }) {
   );
 }
 
-// ── Main Component ───────────────────────────────────────────────────────────
+// -- Main Component -----------------------------------------------------------
 export default function Dashboard() {
   const [loading, setLoading]   = useState(true);
   const [error, setError]       = useState(null);
@@ -136,34 +137,34 @@ export default function Dashboard() {
       const days       = last7Days();
       const weekStart  = days[0];
 
-      // 1 — Total participants enrolled
+      // 1 - Total participants enrolled
       const { count: c1 } = await supabase
         .from("hc_participants")
         .select("*", { count: "exact", head: true });
       setTotalPax(c1 ?? 0);
 
-      // 2 — Visits today  (visit_date is DATE type — compare as string YYYY-MM-DD)
+      // 2 - Visits today  (visit_date is DATE type - compare as string YYYY-MM-DD)
       const { count: c2 } = await supabase
         .from("hc_visits")
         .select("*", { count: "exact", head: true })
         .eq("visit_date", today);
       setTodayVisits(c2 ?? 0);
 
-      // 3 — Visits this month
+      // 3 - Visits this month
       const { count: c3 } = await supabase
         .from("hc_visits")
         .select("*", { count: "exact", head: true })
         .gte("visit_date", monthStart);
       setMonthVisits(c3 ?? 0);
 
-      // 4 — New enrollments this month
+      // 4 - New enrollments this month
       const { count: c4 } = await supabase
         .from("hc_participants")
         .select("*", { count: "exact", head: true })
         .gte("enrolled_at", `${monthStart}T00:00:00`);
       setNewEnrolled(c4 ?? 0);
 
-      // 5 — Narcan units distributed (all time, from hc_visits)
+      // 5 - Naloxone units distributed (all time, from hc_visits)
       const { data: narcanRows } = await supabase
         .from("hc_visits")
         .select("narcan_quantity")
@@ -171,7 +172,7 @@ export default function Dashboard() {
       const narcanSum = (narcanRows ?? []).reduce((sum, r) => sum + (r.narcan_quantity ?? 1), 0);
       setNarcanTotal(narcanSum);
 
-      // 6 — Recent overdose reports this month
+      // 6 - Recent overdose reports this month
       const { count: c6 } = await supabase
         .from("hc_visits")
         .select("*", { count: "exact", head: true })
@@ -179,7 +180,7 @@ export default function Dashboard() {
         .gte("visit_date", monthStart);
       setOverdoseFlag(c6 ?? 0);
 
-      // 7 — Daily visits last 7 days
+      // 7 - Daily visits last 7 days
       const { data: weekRows } = await supabase
         .from("hc_visits")
         .select("visit_date")
@@ -188,23 +189,23 @@ export default function Dashboard() {
       (weekRows ?? []).forEach(r => { if (r.visit_date && dayCounts[r.visit_date] !== undefined) dayCounts[r.visit_date]++; });
       setDailyData(days.map(d => ({ day: shortDate(d), visits: dayCounts[d] })));
 
-      // 8 — Services breakdown (count booleans across all visits this month)
+      // 8 - Services breakdown (count booleans across all visits this month)
       const { data: svcRows } = await supabase
         .from("hc_visits")
         .select("shower,tepap_food,narcan_received,clothing_pickup,mail_pickup,referral_made")
         .gte("visit_date", monthStart);
-      const svcMap = { Shower: 0, "TEPAP Food": 0, Narcan: 0, Clothing: 0, Mail: 0, Referral: 0 };
+      const svcMap = { Shower: 0, "TEPAP Food": 0, Naloxone: 0, Clothing: 0, Mail: 0, Referral: 0 };
       (svcRows ?? []).forEach(r => {
         if (r.shower)          svcMap["Shower"]++;
         if (r.tepap_food)      svcMap["TEPAP Food"]++;
-        if (r.narcan_received) svcMap["Narcan"]++;
+        if (r.narcan_received) svcMap["Naloxone"]++;
         if (r.clothing_pickup) svcMap["Clothing"]++;
         if (r.mail_pickup)     svcMap["Mail"]++;
         if (r.referral_made)   svcMap["Referral"]++;
       });
       setServicesData(Object.entries(svcMap).map(([name, count]) => ({ name, count })));
 
-      // 9 — Demographics: gender breakdown
+      // 9 - Demographics: gender breakdown
       const { data: genderRows } = await supabase
         .from("hc_demographics")
         .select("gender");
@@ -212,7 +213,7 @@ export default function Dashboard() {
       (genderRows ?? []).forEach(r => { const g = r.gender || "Unknown"; gMap[g] = (gMap[g] || 0) + 1; });
       setDemoGender(Object.entries(gMap).map(([name, value]) => ({ name, value })));
 
-      // 10 — Demographics: age range breakdown
+      // 10 - Demographics: age range breakdown
       const { data: ageRows } = await supabase
         .from("hc_demographics")
         .select("age_range");
@@ -220,8 +221,8 @@ export default function Dashboard() {
       (ageRows ?? []).forEach(r => { const a = r.age_range || "Unknown"; aMap[a] = (aMap[a] || 0) + 1; });
       setDemoAge(Object.entries(aMap).sort().map(([name, value]) => ({ name, value })));
 
-      // 11 — Naloxone Hub: pickups by org
-      //   hc_naloxone_pickups.org_id FK → hc_naloxone_orgs.id, org name = hc_naloxone_orgs.org_name
+      // 11 - Naloxone Hub: pickups by org
+      //   hc_naloxone_pickups.org_id FK -> hc_naloxone_orgs.id, org name = hc_naloxone_orgs.org_name
       //   pickup quantity column = units_picked_up
       const { data: nxPickups } = await supabase
         .from("hc_naloxone_pickups")
@@ -256,7 +257,7 @@ export default function Dashboard() {
     return () => clearInterval(interval);
   }, [fetchAll]);
 
-  // ── Render ────────────────────────────────────────────────────────────────
+  // -- Render ----------------------------------------------------------------
   return (
     <>
       <style>{`
@@ -272,9 +273,8 @@ export default function Dashboard() {
         <div style={{ background: C.slate1, borderBottom: `1px solid ${C.slate2}`, padding: "18px 20px 14px", position: "sticky", top: 0, zIndex: 50 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
             <div>
-              <div style={{ color: C.teal, fontSize: 10, letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 3 }}>Anonymous Haven LLC</div>
               <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, fontSize: 19, color: C.white }}>Haven Check-In</div>
-              <div style={{ color: C.muted, fontSize: 11, marginTop: 1 }}>Proyecto Centro Salvavida — 800 Montana Ave</div>
+              <div style={{ color: C.muted, fontSize: 11, marginTop: 1 }}>{orgName}</div>
             </div>
             <button onClick={fetchAll} disabled={loading} style={{
               background: C.tealDim, border: `1px solid ${C.teal}`, borderRadius: 8,
@@ -296,7 +296,7 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* ── KPI Grid ── */}
+          {/* -- KPI Grid -- */}
           <SectionLabel>Program Overview</SectionLabel>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             <KPICard label="Total Participants" value={loading ? "..." : (totalPax ?? 0).toLocaleString()} sub="enrolled since launch" accent={C.teal} />
@@ -305,14 +305,14 @@ export default function Dashboard() {
             <KPICard label="New Enrollments"    value={loading ? "..." : newEnrolled} sub="this month" accent={C.rose} />
           </div>
 
-          {/* Narcan + Overdose row */}
+          {/* Naloxone + Overdose row */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}>
             <KPICard label="Naloxone Units Given" value={loading ? "..." : (narcanTotal ?? 0).toLocaleString()} sub="all time" accent={C.indigo} />
             <KPICard label="Overdose Reports"   value={loading ? "..." : overdoseFlag} sub="this month" accent={overdoseFlag > 0 ? C.rose : undefined} />
           </div>
 
-          {/* ── Daily Bar Chart ── */}
-          <SectionLabel>Daily Visits — Last 7 Days</SectionLabel>
+          {/* -- Daily Bar Chart -- */}
+          <SectionLabel>Daily Visits - Last 7 Days</SectionLabel>
           <Card>
             {loading
               ? <div style={{ height: 170, display: "flex", alignItems: "center", justifyContent: "center", color: C.muted }}>Loading...</div>
@@ -327,7 +327,7 @@ export default function Dashboard() {
             }
           </Card>
 
-          {/* ── Services This Month ── */}
+          {/* -- Services This Month -- */}
           <SectionLabel>Services Used This Month</SectionLabel>
           <Card>
             {loading
@@ -343,7 +343,7 @@ export default function Dashboard() {
             }
           </Card>
 
-          {/* ── Demographics Row ── */}
+          {/* -- Demographics Row -- */}
           <SectionLabel>Participant Demographics</SectionLabel>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             {/* Gender Pie */}
@@ -381,7 +381,7 @@ export default function Dashboard() {
             </Card>
           </div>
 
-          {/* ── Naloxone Hub ── */}
+          {/* -- Naloxone Hub -- */}
           <SectionLabel>Region 10 Naloxone Hub</SectionLabel>
           <Card>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, paddingBottom: 12, borderBottom: `1px solid ${C.slate2}` }}>
@@ -413,7 +413,7 @@ export default function Dashboard() {
 
           {/* Footer */}
           <div style={{ textAlign: "center", color: C.muted, fontSize: 10, margin: "24px 0 8px", letterSpacing: "0.06em" }}>
-            Protected under 42 CFR Part 2 &bull; Anonymous Haven LLC &bull; {new Date().getFullYear()}
+            Designed around 42 CFR Part 2 confidentiality
           </div>
 
         </div>

@@ -1,17 +1,20 @@
-# MANO — Haven Check-In
+# Design note
 
-## Project Documentation
+Haven Check-In is a front-desk card check-in app. It is deployed but not in
+production use.
 
-| # | Document | Description |
-|---|----------|-------------|
-| 01 | MANO_Haven_CheckIn_PRD.docx | Full product requirements document — updated May 2026 |
-| 02 | MANO_PRD_May2026.docx | Original PRD — May 11 2026 |
-| 03 | MANO_Technical_Build_Journal_May2026.docx | Every command, circuit decision, schema, and architecture rationale |
-| 04 | MANO_Compliance_Framework.docx | 42 CFR Part 2, HIPAA, TEPAP, E-SIGN Act compliance |
-| 05 | MANO_PlainLanguage_Guide_May2026.docx | Plain language guide — three audiences, no jargon |
-| 06 | MANO_Program_Director.docx | Brief for non-technical leadership |
-| 07 | MANO_ODC_Stakeholder_Deck.pptx | Internal ODC staff presentation |
-| 08 | MANO_Pitch_Deck.pptx | Hackathon pitch deck — May 2026 |
-| 09 | MANO_Master_Document_Index.docx | Master index of all project documents |
+## Principles
 
-All documents are confidential — Anonymous Haven LLC / Recovery Alliance El Paso
+1. Collect only what a funder deliverable or participant care requires.
+2. No names, dates of birth, street addresses, phone numbers, email addresses
+   or government ID numbers.
+3. Front-desk answers are treated as 42 CFR Part 2 records. Reports and other
+   apps receive aggregate counts only, with counts under 3 hidden.
+4. Anonymous layers keep rounded times only (hour, week, month).
+5. Consent is recorded per type, with the wording version and a timestamp.
+
+## Where to look
+
+- Feature specs: `.kiro/specs/`
+- Database changes: `supabase/migrations/`
+- Credential provider interface (card now, MANO later): `src/lib/credentials/`

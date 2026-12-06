@@ -1,0 +1,31 @@
+// Screen registry. IDs match the table in .kiro/steering/product.md.
+// Placeholders are not wired into App.tsx yet; spec 02 task 5.1 does that.
+
+export type ScreenId =
+  | 'S0_staff_sign_in'
+  | 'S1_card_scan'
+  | 'S2_consent'
+  | 'S3_enrollment'
+  | 'S4_visit'
+  | 'S5_overdose_report'
+  | 'S6_check_in_complete'
+  | 'S7_naloxone_pickup'
+  | 'S8_naloxone_pickup_complete'
+  | 'S9_dashboard'
+  | 'S10_card_management'
+  | 'S11_reports'
+  | 'S12_admin_settings'
+
+export { default as StaffSignInScreen } from './StaffSignInScreen'
+export { default as CardScanScreen } from './CardScanScreen'
+export { default as ConsentScreen } from './ConsentScreen'
+export { default as EnrollmentScreen } from './EnrollmentScreen'
+export { default as VisitScreen } from './VisitScreen'
+export { default as OverdoseReportScreen } from './OverdoseReportScreen'
+export { default as CheckInCompleteScreen } from './CheckInCompleteScreen'
+export { default as NaloxonePickupScreen } from './NaloxonePickupScreen'
+export { default as NaloxonePickupCompleteScreen } from './NaloxonePickupCompleteScreen'
+export { default as DashboardScreen } from './DashboardScreen'
+export { default as CardManagementScreen } from './CardManagementScreen'
+export { default as ReportsScreen } from './ReportsScreen'
+export { default as AdminSettingsScreen } from './AdminSettingsScreen'
