@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useReducer } from 'react'
 import './App.css'
 import { enrollParticipant, getParticipantByCard, getDemographics, updateDemographics, generateCardNumber } from './services/participants'
 import { createSession } from './services/sessions'
@@ -8,58 +8,109 @@ import RadioGroup from './components/RadioGroup'
 import YNP from './components/YNP'
 import { orgName } from './lib/config'
 import Dashboard from './pages/Dashboard'
-type Screen = 'signin' | 'disclosure' | 'demographics' | 'questionnaire' | 'confirmation' | 'naloxone' | 'naloxone-confirmation' | 'dashboard'
-type UserType = 'new' | 'returning' | 'naloxone' | null
-function App() {
+import { signOut } from './lib/auth'
+import { useIdleLock } from './hooks/useIdleLock'
+import { checkInReducer, initialCheckInState } from './lib/checkInState'
+import type { CheckInState, CheckInAction } from './lib/checkInState'
+
+type AppProps = {
+  // Called after the check-in state is cleared, to show the lock screen.
+  onLock: () => void
+}
+
+function App({ onLock }: AppProps) {
   // --- Navigation -----------------------------------------------
-  const [screen, setScreen] = useState<Screen>('signin')
-  const [userType, setUserType] = useState<UserType>(null)
+  const [s, dispatch] = useReducer(checkInReducer, initialCheckInState)
+  const set = <K extends keyof CheckInState>(key: K) => (value: CheckInState[K]) =>
+    dispatch({ type: 'set', key, value } as CheckInAction)
+  const screen = s.screen
+  const setScreen = set('screen')
+  const userType = s.userType
+  const setUserType = set('userType')
   // --- Screen 1: Sign-in ----------------------------------------
-  const [cardNumber, setCardNumber] = useState('')
-  const [firstName, setFirstName] = useState('')
-  const [preferNotName, setPreferNotName] = useState(false)
+  const cardNumber = s.cardNumber
+  const setCardNumber = set('cardNumber')
+  const firstName = s.firstName
+  const setFirstName = set('firstName')
+  const preferNotName = s.preferNotName
+  const setPreferNotName = set('preferNotName')
   // --- Screen 2: 42 CFR Disclosure / Signature ------------------
-  const [signed, setSigned] = useState(false)
+  const signed = s.signed
+  const setSigned = set('signed')
   const [isDrawing, setIsDrawing] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   // --- Screen 3A: Demographics (collected ONCE at enrollment) ---
-  const [address, setAddress] = useState('')
-  const [preferNotAddress, setPreferNotAddress] = useState(false)
-  const [zipCode, setZipCode] = useState('')
-  const [phone, setPhone] = useState('')
-  const [preferNotPhone, setPreferNotPhone] = useState(false)
-  const [householdSize, setHouseholdSize] = useState('')
-  const [categoricalElig, setCategoricalElig] = useState<string[]>([])
-  const [incomeAmount, setIncomeAmount] = useState('')
-  const [incomePeriod, setIncomePeriod] = useState('')
-  const [householdCrisis, setHouseholdCrisis] = useState('')
-  const [ageGroup, setAgeGroup] = useState('')
-  const [gender, setGender] = useState('')
-  const [race, setRace] = useState<string[]>([])
-  const [ethnicity, setEthnicity] = useState('')
-  const [insurance, setInsurance] = useState<string[]>([])
-  const [indicators, setIndicators] = useState<string[]>([])
+  const address = s.address
+  const setAddress = set('address')
+  const preferNotAddress = s.preferNotAddress
+  const setPreferNotAddress = set('preferNotAddress')
+  const zipCode = s.zipCode
+  const setZipCode = set('zipCode')
+  const phone = s.phone
+  const setPhone = set('phone')
+  const preferNotPhone = s.preferNotPhone
+  const setPreferNotPhone = set('preferNotPhone')
+  const householdSize = s.householdSize
+  const setHouseholdSize = set('householdSize')
+  const categoricalElig = s.categoricalElig
+  const setCategoricalElig = set('categoricalElig')
+  const incomeAmount = s.incomeAmount
+  const setIncomeAmount = set('incomeAmount')
+  const incomePeriod = s.incomePeriod
+  const setIncomePeriod = set('incomePeriod')
+  const householdCrisis = s.householdCrisis
+  const setHouseholdCrisis = set('householdCrisis')
+  const ageGroup = s.ageGroup
+  const setAgeGroup = set('ageGroup')
+  const gender = s.gender
+  const setGender = set('gender')
+  const race = s.race
+  const setRace = set('race')
+  const ethnicity = s.ethnicity
+  const setEthnicity = set('ethnicity')
+  const insurance = s.insurance
+  const setInsurance = set('insurance')
+  const indicators = s.indicators
+  const setIndicators = set('indicators')
   // --- Screen 3B: Visit Questions (every visit) -----------------
-  const [services, setServices] = useState<string[]>([])
-  const [unhoused, setUnhoused] = useState('')
-  const [opioidUser, setOpioidUser] = useState('')
-  const [stimulantUser, setStimulantUser] = useState('')
-  const [referredToMAT, setReferredToMAT] = useState('')
-  const [onMAT, setOnMAT] = useState('')
-  const [overdoseWitnessed, setOverdoseWitnessed] = useState('')
-  const [personSurvived, setPersonSurvived] = useState('')
-  const [narcanGiven, setNarcanGiven] = useState('')
-  const [overdoseZip, setOverdoseZip] = useState('')
+  const services = s.services
+  const setServices = set('services')
+  const unhoused = s.unhoused
+  const setUnhoused = set('unhoused')
+  const opioidUser = s.opioidUser
+  const setOpioidUser = set('opioidUser')
+  const stimulantUser = s.stimulantUser
+  const setStimulantUser = set('stimulantUser')
+  const referredToMAT = s.referredToMAT
+  const setReferredToMAT = set('referredToMAT')
+  const onMAT = s.onMAT
+  const setOnMAT = set('onMAT')
+  const overdoseWitnessed = s.overdoseWitnessed
+  const setOverdoseWitnessed = set('overdoseWitnessed')
+  const personSurvived = s.personSurvived
+  const setPersonSurvived = set('personSurvived')
+  const narcanGiven = s.narcanGiven
+  const setNarcanGiven = set('narcanGiven')
+  const overdoseZip = s.overdoseZip
+  const setOverdoseZip = set('overdoseZip')
   // --- Naloxone Hub (NX- cards) ---------------------------------
-  const [nxQuantity, setNxQuantity] = useState('')
-  const [nxCustomQty, setNxCustomQty] = useState('')
+  const nxQuantity = s.nxQuantity
+  const setNxQuantity = set('nxQuantity')
+  const nxCustomQty = s.nxCustomQty
+  const setNxCustomQty = set('nxCustomQty')
   // --- Confirmation ---------------------------------------------
-  const [issuedCard, setIssuedCard] = useState('')
-  const [participantId, setParticipantId] = useState<string | null>(null)
-  const [sessionId, setSessionId] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [activeTab, setActiveTab] = useState<'checkin' | 'naloxone'>('checkin')
+  const issuedCard = s.issuedCard
+  const setIssuedCard = set('issuedCard')
+  const participantId = s.participantId
+  const setParticipantId = set('participantId')
+  const sessionId = s.sessionId
+  const setSessionId = set('sessionId')
+  const isLoading = s.isLoading
+  const setIsLoading = set('isLoading')
+  const error = s.error
+  const setError = set('error')
+  const activeTab = s.activeTab
+  const setActiveTab = set('activeTab')
   // --- Helpers --------------------------------------------------
   const toggleItem = (
     list: string[],
@@ -220,56 +271,22 @@ function App() {
     setUserType('new')
     setScreen('disclosure')
   }
+  // One reset for lock, sign out, finish and cancel.
   const resetAll = () => {
-    // Navigation
-    setScreen('signin')
-    setUserType(null)
-    setError(null)
-    setActiveTab('checkin')
-    // Sign-in
-    setCardNumber('')
-    setFirstName('')
-    setPreferNotName(false)
-    // Supabase state
-    setParticipantId(null)
-    setSessionId(null)
-    setIssuedCard('')
-    setIsLoading(false)
-    // Disclosure
-    setSigned(false)
-    clearSignature()
-    // Demographics - ALL fields
-    setAddress('')
-    setPreferNotAddress(false)
-    setZipCode('')
-    setPhone('')
-    setPreferNotPhone(false)
-    setHouseholdSize('')
-    setCategoricalElig([])
-    setIncomeAmount('')
-    setIncomePeriod('')
-    setHouseholdCrisis('')
-    setAgeGroup('')
-    setGender('')
-    setRace([])
-    setEthnicity('')
-    setInsurance([])
-    setIndicators([])
-    // Visit questions
-    setServices([])
-    setUnhoused('')
-    setOpioidUser('')
-    setStimulantUser('')
-    setReferredToMAT('')
-    setOnMAT('')
-    setOverdoseWitnessed('')
-    setPersonSurvived('')
-    setNarcanGiven('')
-    setOverdoseZip('')
-    // Naloxone
-    setNxQuantity('')
-    setNxCustomQty('')
+    dispatch({ type: 'reset' })
+    setIsDrawing(false)
   }
+
+  const handleSignOut = async () => {
+    resetAll()
+    await signOut()
+  }
+
+  useIdleLock(() => {
+    resetAll()
+    onLock()
+  })
+
   // --- Naloxone quantity display ---------------------------------
   const nxCaseCount = Number(nxQuantity) || 0
   const nxSingleCount = Number(nxCustomQty) || 0
@@ -467,7 +484,7 @@ function App() {
               <p className="consent-date">Date: {new Date().toLocaleDateString()}</p>
             </div>
             <div className="btn-row">
-              <button className="btn btn-ghost" onClick={() => setScreen('signin')}>Back</button>
+              <button className="btn btn-ghost" onClick={resetAll}>Back</button>
               <button className="btn btn-primary" onClick={() => setScreen('demographics')} disabled={!signed}>
                 I Understand &amp; Agree
               </button>
@@ -717,7 +734,7 @@ function App() {
             </div>
             <div className="btn-row">
               <button className="btn btn-ghost" onClick={() => {
-                if (userType === 'returning') setScreen('signin')
+                if (userType === 'returning') resetAll()
                 else setScreen('demographics')
               }}>
                 Back
@@ -759,7 +776,7 @@ function App() {
               <input className="input input-sm" type="number" min={0} placeholder="Number of individual units" value={nxCustomQty} onChange={e => setNxCustomQty(e.target.value)} />
             </div>
             <div className="btn-row">
-              <button className="btn btn-ghost" onClick={() => setScreen('signin')}>Back</button>
+              <button className="btn btn-ghost" onClick={resetAll}>Back</button>
               <button className="btn btn-primary" disabled={!nxQuantity.trim() || Number(nxQuantity) < 1} onClick={handleNaloxonePickup}>Confirm Pickup</button>
             </div>
           </div>
@@ -823,6 +840,12 @@ function App() {
       )}
       {/* -- SCREEN: DASHBOARD ---------------------------------- */}
       {screen === 'dashboard' && <Dashboard />}
+      {(screen === 'signin' || screen === 'dashboard') && (
+        <button className="btn btn-ghost" onClick={handleSignOut}
+          style={{ position: 'fixed', top: 8, right: 8, zIndex: 100 }}>
+          Sign Out
+        </button>
+      )}
       {/* -- BOTTOM NAV ----------------------------------------- */}
       {(screen === 'signin' || screen === 'dashboard') && (
         <div style={{

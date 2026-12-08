@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 export interface NaloxoneOrg {
   id: string
   org_name: string
+  card_number?: string
   contact_name?: string
   contact_email?: string
   contact_phone?: string
@@ -31,6 +32,25 @@ export async function getActiveOrgs(): Promise<NaloxoneOrg[]> {
 
   if (error) return []
   return data ?? []
+}
+
+// Get all orgs, active and inactive (Admin Settings)
+export async function getAllOrgs(): Promise<NaloxoneOrg[]> {
+  const { data, error } = await supabase
+    .from('hc_naloxone_orgs')
+    .select('id, org_name, card_number, is_active')
+    .order('org_name')
+  if (error) return []
+  return (data ?? []) as NaloxoneOrg[]
+}
+
+// Deactivate or reactivate an org. Orgs are never deleted.
+export async function setOrgActive(orgId: string, isActive: boolean): Promise<boolean> {
+  const { error } = await supabase
+    .from('hc_naloxone_orgs')
+    .update({ is_active: isActive })
+    .eq('id', orgId)
+  return !error
 }
 
 // Add a new org
